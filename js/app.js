@@ -447,26 +447,31 @@ function buildShareCard() {
 
   // خلفية رملية
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#fbf4e6');
-  bg.addColorStop(1, '#efe1c8');
+  bg.addColorStop(0, '#fcf6e9');
+  bg.addColorStop(1, '#eedfc4');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // كتل رمل تحت
-  ctx.fillStyle = '#e8d6b6';
+  for (let i = 0; i < 1600; i++) {
+    ctx.fillStyle = `rgba(122, 88, 48, ${0.03 + Math.random() * 0.05})`;
+    ctx.fillRect(Math.random() * W, Math.random() * H, 2, 2);
+  }
+
+  // كثبان تحت
+  ctx.fillStyle = '#ecdcbe';
   ctx.beginPath();
   ctx.moveTo(0, H);
   for (let x = 0; x <= W; x += 20) {
-    ctx.lineTo(x, H - 70 + Math.sin(x / 160) * 14 + Math.sin(x / 47) * 5);
+    ctx.lineTo(x, H - 82 + Math.sin(x / 160) * 14 + Math.sin(x / 47) * 5);
   }
   ctx.lineTo(W, H);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#dfcaa4';
+  ctx.fillStyle = '#e2cfa9';
   ctx.beginPath();
   ctx.moveTo(0, H);
   for (let x = 0; x <= W; x += 20) {
-    ctx.lineTo(x, H - 34 + Math.sin(x / 120 + 2) * 10);
+    ctx.lineTo(x, H - 44 + Math.sin(x / 120 + 2) * 10);
   }
   ctx.lineTo(W, H);
   ctx.closePath();
@@ -477,70 +482,117 @@ function buildShareCard() {
 
   const repos = state.repos || [];
   const stars = repos.reduce((n, r) => n + (r.stargazers_count || 0), 0);
-  const langs = new Set(repos.map((r) => r.language).filter(Boolean)).size;
+  const byLang = {};
+  for (const r of repos) if (r.language) byLang[r.language] = (byLang[r.language] || 0) + 1;
+  const langs = Object.entries(byLang).sort((a, b) => b[1] - a[1]);
+  const newest = repos.slice().sort((a, b) => new Date(b.pushed_at || 0) - new Date(a.pushed_at || 0));
 
   // اسم الحساب
   ctx.fillStyle = '#4a3a28';
+  ctx.font = `700 56px ${FONT}`;
+  ctx.fillText(state.user, W - 70, 106);
+
+  ctx.fillStyle = 'rgba(122, 100, 73, .75)';
+  ctx.font = `400 26px ${FONT}`;
+  ctx.fillText('حساب على GitHub', W - 70, 148);
+
+  // البطل: العرض مش الشهرة
+  ctx.fillStyle = '#4a3a28';
   ctx.font = `700 62px ${FONT}`;
-  ctx.fillText(state.user, W - 70, 132);
+  ctx.fillText(`${arNum(repos.length)} مشروع في ${arNum(langs.length)} لغات`, W - 70, 248);
 
-  ctx.fillStyle = '#7a6449';
-  ctx.font = `400 30px ${FONT}`;
-  ctx.fillText('حسابي على GitHub', W - 70, 182);
-
-  // الأرقام
-  const boxes = [
-    { n: repos.length, label: 'مشروع' },
-    { n: stars, label: 'نجمة' },
-    { n: langs, label: 'لغة' },
-  ];
-  const bw = 300;
-  const gap = 26;
-  let bx = W - 70 - bw;
-  for (const b of boxes) {
-    ctx.fillStyle = 'rgba(255, 250, 240, .92)';
+  // توزيع اللغات كبسولات
+  ctx.font = `400 27px ${FONT}`;
+  let cx = W - 70;
+  const chips = langs.slice(0, 4).map(([name, n]) => `${name} ${arNum(n)}`);
+  if (langs.length > 4) chips.push(`و${arNum(langs.length - 4)} كمان`);
+  for (const label of chips) {
+    const tw = ctx.measureText(label).width;
+    const pw = tw + 40, ph = 52;
+    cx -= pw;
+    ctx.fillStyle = 'rgba(255, 250, 240, .9)';
     ctx.strokeStyle = 'rgba(122, 88, 48, .18)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(bx, 226, bw, 150, 26);
+    ctx.roundRect(cx, 282, pw, ph, 26);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#4a3a28';
-    ctx.font = `700 66px ${FONT}`;
+    ctx.fillStyle = '#6b4a2a';
     ctx.textAlign = 'center';
-    ctx.fillText(arNum(b.n), bx + bw / 2, 312);
-    ctx.fillStyle = '#7a6449';
-    ctx.font = `400 26px ${FONT}`;
-    ctx.fillText(b.label, bx + bw / 2, 352);
-    bx -= bw + gap;
+    ctx.fillText(label, cx + pw / 2, 316);
+    ctx.textAlign = 'right';
+    cx -= 14;
   }
 
-  // أبرز المشاريع
-  ctx.textAlign = 'right';
-  const top = repos.slice().sort((a, b) => b.stargazers_count - a.stargazers_count).slice(0, 3);
-  ctx.fillStyle = '#4a3a28';
-  ctx.font = `400 28px ${FONT}`;
-  let ty = 452;
+  // أحدث ٣ مشاريع
+  const cw = (W - 140 - 2 * 22) / 3;
+  const top = newest.slice(0, 3);
+  const fit = (text, maxW) => {
+    if (ctx.measureText(text).width <= maxW) return text;
+    let t = text;
+    while (t.length > 1 && ctx.measureText(`${t}…`).width > maxW) t = t.slice(0, -1);
+    return `${t.trim()}…`;
+  };
+  let bx = W - 70 - cw;
   for (const r of top) {
-    ctx.fillStyle = '#6b4a2a';
-    ctx.font = `700 30px ${FONT}`;
-    ctx.fillText(`★ ${arNum(r.stargazers_count)}`, W - 70, ty);
+    ctx.fillStyle = 'rgba(255, 250, 240, .95)';
+    ctx.strokeStyle = 'rgba(122, 88, 48, .18)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx, 372, cw, 150, 24);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(bx, 372, cw, 150, 24);
+    ctx.clip();
+
+    ctx.textAlign = 'right';
+    ctx.font = `700 31px ${FONT}`;
     ctx.fillStyle = '#4a3a28';
-    ctx.font = `400 30px ${FONT}`;
-    const name = r.name.length > 34 ? `${r.name.slice(0, 33)}…` : r.name;
-    ctx.fillText(name, W - 190, ty);
-    ty += 46;
+    ctx.fillText(fit(r.name, cw - 52), bx + cw - 26, 424);
+
+    ctx.fillStyle = 'rgba(122, 100, 73, .8)';
+    ctx.font = `400 23px ${FONT}`;
+    const meta = [r.language || '', r.stargazers_count ? `★ ${arNum(r.stargazers_count)}` : '']
+      .filter(Boolean).join(' · ');
+    ctx.fillText(meta, bx + cw - 26, 460);
+
+    ctx.fillStyle = 'rgba(122, 100, 73, .62)';
+    ctx.font = `400 21px ${FONT}`;
+    let desc = (r.description || '').replace(/\s*©.*$/, '').replace(/\s+/g, ' ').trim().replace(/[—\-–]+$/, '').trim();
+    if (desc) {
+      const arabic = /[\u0600-\u06FF]/.test(desc);
+      ctx.direction = arabic ? 'rtl' : 'ltr';
+      ctx.fillText(fit(desc, cw - 52), bx + cw - 26, 492);
+      ctx.direction = 'rtl';
+    }
+    ctx.restore();
+
+    bx -= cw + 22;
   }
+
+  // النجوم والحقيقة، سطر صغير تحت
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(122, 100, 73, .7)';
+  ctx.font = `400 22px ${FONT}`;
+  const newestAt = newest[0] && newest[0].pushed_at;
+  ctx.fillText(
+    `${arNum(stars)} نجمة على ${arNum(repos.length)} مشروع${newestAt ? ` · آخر تحديث ${relTime(newestAt)}` : ''}`,
+    W - 70,
+    H - 38,
+  );
 
   // علامة دَفْتَر، صغيرة وآخر حاجة
   ctx.textAlign = 'left';
   ctx.font = `400 20px ${FONT}`;
   ctx.fillStyle = 'rgba(122, 100, 73, .55)';
-  ctx.fillText('daftar', 70, H - 34);
+  ctx.fillText('daftar', 70, H - 38);
   const markW = ctx.measureText('daftar').width;
   ctx.font = `700 24px ${FONT}`;
   ctx.fillStyle = 'rgba(122, 100, 73, .75)';
-  ctx.fillText('دَفْتَر', 70 + markW + 14, H - 34);
+  ctx.fillText('دَفْتَر', 70 + markW + 14, H - 38);
 
   return c;
 }

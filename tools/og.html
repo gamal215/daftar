@@ -13,12 +13,32 @@ const ctx = c.getContext('2d');
 const W = 1200, H = 630;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif';
 
+// رمل
 const bg = ctx.createLinearGradient(0, 0, 0, H);
-bg.addColorStop(0, '#fbf4e6');
-bg.addColorStop(1, '#efe1c8');
+bg.addColorStop(0, '#fcf6e9');
+bg.addColorStop(1, '#eedfc4');
 ctx.fillStyle = bg;
 ctx.fillRect(0, 0, W, H);
 
+// حبيبات رمل خفيفة
+for (let i = 0; i < 1600; i++) {
+  const x = Math.random() * W, y = Math.random() * H;
+  ctx.fillStyle = `rgba(122, 88, 48, ${0.03 + Math.random() * 0.05})`;
+  ctx.fillRect(x, y, 2, 2);
+}
+
+// شمس رملية، خفيفة، تملأ الشمال
+ctx.fillStyle = 'rgba(214, 158, 92, .16)';
+ctx.beginPath();
+ctx.arc(250, 196, 112, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = 'rgba(196, 138, 74, .18)';
+ctx.lineWidth = 3;
+ctx.beginPath();
+ctx.arc(250, 196, 150, 0, Math.PI * 2);
+ctx.stroke();
+
+// كثبان تحت
 const dune = (yBase, amp, color, phase) => {
   ctx.fillStyle = color;
   ctx.beginPath();
@@ -30,58 +50,42 @@ const dune = (yBase, amp, color, phase) => {
   ctx.closePath();
   ctx.fill();
 };
-dune(H - 96, 16, '#eadbbd', 0.4);
-dune(H - 54, 12, '#e0cca8', 2.2);
-dune(H - 20, 8, '#d8c199', 3.6);
+dune(H - 86, 14, '#ecdcbe', 0.4);
+dune(H - 48, 10, '#e2cfa9', 2.2);
 
 ctx.direction = 'rtl';
 ctx.textAlign = 'right';
 
-// العنوان
+// الاسم
 ctx.fillStyle = '#4a3a28';
-ctx.font = `700 96px ${FONT}`;
-ctx.fillText('دَفْتَر', W - 80, 168);
+ctx.font = `700 140px ${FONT}`;
+ctx.fillText('دَفْتَر', W - 90, 298);
 
-ctx.fillStyle = '#7a6449';
-ctx.font = `400 40px ${FONT}`;
-ctx.fillText('مشاريعك على GitHub في صفحة واحدة، بالعربي', W - 80, 226);
+// التاجلاين
+ctx.fillStyle = '#6f5940';
+ctx.font = `400 44px ${FONT}`;
+ctx.fillText('مشاريعك على GitHub في صفحة واحدة، بالعربي', W - 90, 418);
 
-// كروت وهمية بتمثّل الشكل، من غير أي أرقام
-const card = (x, y, w, h, lines) => {
-  ctx.fillStyle = 'rgba(255, 250, 240, .95)';
-  ctx.strokeStyle = 'rgba(122, 88, 48, .18)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 22);
-  ctx.fill();
-  ctx.stroke();
-  let ly = y + 46;
-  for (const [lw, alpha, thick] of lines) {
-    ctx.fillStyle = `rgba(122, 100, 73, ${alpha})`;
-    ctx.beginPath();
-    ctx.roundRect(x + w - 34 - lw, ly, lw, thick, thick / 2);
-    ctx.fill();
-    ly += thick + 20;
-  }
-};
+ctx.fillStyle = 'rgba(122, 100, 73, .8)';
+ctx.font = `400 28px ${FONT}`;
+ctx.fillText('اكتب اسم أي حساب، وتطلع صفحة مشاريعه بالعربي', W - 90, 470);
 
-card(W - 80 - 320, 300, 320, 200, [[190, .75, 20], [240, .35, 14], [160, .35, 14]]);
-card(W - 80 - 680, 300, 320, 200, [[170, .75, 20], [220, .35, 14], [120, .35, 14]]);
-card(W - 80 - 1040, 300, 320, 200, [[200, .75, 20], [180, .35, 14], [140, .35, 14]]);
-
-// سطر تحت: عربي وخفيف
-ctx.textAlign = 'left';
-ctx.fillStyle = 'rgba(122, 100, 73, .7)';
-ctx.font = `400 26px ${FONT}`;
-ctx.fillText('daftar', 80, H - 34);
-const mw = ctx.measureText('daftar').width;
-ctx.font = `700 30px ${FONT}`;
-ctx.fillStyle = 'rgba(122, 100, 73, .85)';
-ctx.fillText('دَفْتَر', 80 + mw + 16, H - 34);
-ctx.textAlign = 'right';
-ctx.font = `400 24px ${FONT}`;
-ctx.fillStyle = 'rgba(122, 100, 73, .6)';
-ctx.fillText('gamal215.github.io/daftar', W - 80, H - 34);
+// اللينك في كبسولة
+const url = 'gamal215.github.io/daftar';
+ctx.font = `400 30px ${FONT}`;
+const tw = ctx.measureText(url).width;
+const pw = tw + 56, ph = 64, px = W - 90 - pw, py = H - 104;
+ctx.fillStyle = 'rgba(255, 250, 240, .92)';
+ctx.strokeStyle = 'rgba(122, 88, 48, .22)';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.roundRect(px, py, pw, ph, 32);
+ctx.fill();
+ctx.stroke();
+ctx.direction = 'ltr';
+ctx.textAlign = 'center';
+ctx.fillStyle = '#6b4a2a';
+ctx.fillText(url, px + pw / 2, py + 42);
 
 window.__og = c.toDataURL('image/png');
 </script>
