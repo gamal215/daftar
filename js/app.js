@@ -533,6 +533,23 @@ function buildShareCard() {
     while (t.length > 1 && ctx.measureText(`${t}…`).width > maxW) t = t.slice(0, -1);
     return `${t.trim()}…`;
   };
+  // قص على آخر كلمة كاملة، مش في نص الكلمة
+  const fitWords = (text, maxW) => {
+    if (ctx.measureText(text).width <= maxW) return text;
+    const words = text.split(/\s+/).filter(Boolean);
+    let out = '';
+    for (const w of words) {
+      const next = out ? `${out} ${w}` : w;
+      if (ctx.measureText(`${next}…`).width > maxW) break;
+      out = next;
+    }
+    if (!out) return fit(text, maxW);
+    const stop = ['عن', 'في', 'من', 'على', 'إلى', 'مع', 'و', 'أو', 'أن', 'اللي', 'التي',
+      'a', 'an', 'the', 'and', 'or', 'of', 'for', 'with', 'to', 'in', 'on'];
+    let words2 = out.split(/\s+/);
+    while (words2.length > 1 && stop.includes(words2[words2.length - 1].toLowerCase())) words2.pop();
+    return `${words2.join(' ').replace(/[،,.\-–—]+$/, '')}…`;
+  };
   let bx = W - 70 - cw;
   for (const r of top) {
     ctx.fillStyle = 'rgba(255, 250, 240, .95)';
@@ -565,7 +582,7 @@ function buildShareCard() {
     if (desc) {
       const arabic = /[\u0600-\u06FF]/.test(desc);
       ctx.direction = arabic ? 'rtl' : 'ltr';
-      ctx.fillText(fit(desc, cw - 52), bx + cw - 26, 492);
+      ctx.fillText(fitWords(desc, cw - 52), bx + cw - 26, 492);
       ctx.direction = 'rtl';
     }
     ctx.restore();
