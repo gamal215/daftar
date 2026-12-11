@@ -229,9 +229,15 @@ async function loadDiscover() {
     if (!res.ok) throw new Error('مش قادر أجيب المشاريع دلوقتي');
     const data = await res.json();
     // نخلّي اللي وصفه فيه عربي فعلاً — البحث لوحده بيجيب مشاريع بتذكر العربية وخلاص
-    const hasArabic = (t) => /[\u0600-\u06FF]/.test(t || '');
+    // الوصف لازم يكون عربي فعلاً، مش إنجليزي فيه كلمة عربية
+    const arabicShare = (t) => {
+      const text = (t || '').replace(/\s/g, '');
+      if (!text) return 0;
+      const ar = (text.match(/[\u0600-\u06FF]/g) || []).length;
+      return ar / text.length;
+    };
     const items = (data.items || []).filter((r) => !r.archived);
-    const arabicFirst = items.filter((r) => hasArabic(r.description));
+    const arabicFirst = items.filter((r) => arabicShare(r.description) >= 0.25);
     state.repos = (arabicFirst.length >= 6 ? arabicFirst : items).slice(0, 12);
     try { localStorage.setItem(DISCOVER_KEY, JSON.stringify({ repos: state.repos, at: Date.now() })); } catch { /* ignore */ }
     render();
