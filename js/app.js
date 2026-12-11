@@ -68,7 +68,10 @@ function card(repo) {
   const desc = (repo.description || '').trim();
   const firstAr = /[\u0600-\u06FF]/.test(desc.slice(0, 12));
   const title = firstAr ? desc.split(/[—\-:|،]/)[0].trim() : repo.name;
-  h2.textContent = title || repo.name;
+  const tspan = document.createElement('span');
+  tspan.className = 't';
+  tspan.textContent = title || repo.name;
+  h2.appendChild(tspan);
   if (title !== repo.name) {
     const en = document.createElement('span');
     en.className = 'en';
@@ -431,6 +434,132 @@ function closeSheet() {
   document.body.style.overflow = '';
 }
 
+/* -------------------------------------------------------- كارت المشاركة --- */
+/* صورة ١٢٠٠×٦٣٠ بأرقام صاحب الحساب، وعلامة دَفْتَر صغيرة في الآخر. */
+function buildShareCard() {
+  const W = 1200;
+  const H = 630;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d');
+  const FONT = 'system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif';
+
+  // خلفية رملية
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#fbf4e6');
+  bg.addColorStop(1, '#efe1c8');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // كتل رمل تحت
+  ctx.fillStyle = '#e8d6b6';
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 20) {
+    ctx.lineTo(x, H - 70 + Math.sin(x / 160) * 14 + Math.sin(x / 47) * 5);
+  }
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#dfcaa4';
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 20) {
+    ctx.lineTo(x, H - 34 + Math.sin(x / 120 + 2) * 10);
+  }
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.direction = 'rtl';
+  ctx.textAlign = 'right';
+
+  const repos = state.repos || [];
+  const stars = repos.reduce((n, r) => n + (r.stargazers_count || 0), 0);
+  const langs = new Set(repos.map((r) => r.language).filter(Boolean)).size;
+
+  // اسم الحساب
+  ctx.fillStyle = '#4a3a28';
+  ctx.font = `700 62px ${FONT}`;
+  ctx.fillText(state.user, W - 70, 132);
+
+  ctx.fillStyle = '#7a6449';
+  ctx.font = `400 30px ${FONT}`;
+  ctx.fillText('حسابي على GitHub', W - 70, 182);
+
+  // الأرقام
+  const boxes = [
+    { n: repos.length, label: 'مشروع' },
+    { n: stars, label: 'نجمة' },
+    { n: langs, label: 'لغة' },
+  ];
+  const bw = 300;
+  const gap = 26;
+  let bx = W - 70 - bw;
+  for (const b of boxes) {
+    ctx.fillStyle = 'rgba(255, 250, 240, .92)';
+    ctx.strokeStyle = 'rgba(122, 88, 48, .18)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx, 226, bw, 150, 26);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#4a3a28';
+    ctx.font = `700 66px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(arNum(b.n), bx + bw / 2, 312);
+    ctx.fillStyle = '#7a6449';
+    ctx.font = `400 26px ${FONT}`;
+    ctx.fillText(b.label, bx + bw / 2, 352);
+    bx -= bw + gap;
+  }
+
+  // أبرز المشاريع
+  ctx.textAlign = 'right';
+  const top = repos.slice().sort((a, b) => b.stargazers_count - a.stargazers_count).slice(0, 3);
+  ctx.fillStyle = '#4a3a28';
+  ctx.font = `400 28px ${FONT}`;
+  let ty = 452;
+  for (const r of top) {
+    ctx.fillStyle = '#6b4a2a';
+    ctx.font = `700 30px ${FONT}`;
+    ctx.fillText(`★ ${arNum(r.stargazers_count)}`, W - 70, ty);
+    ctx.fillStyle = '#4a3a28';
+    ctx.font = `400 30px ${FONT}`;
+    const name = r.name.length > 34 ? `${r.name.slice(0, 33)}…` : r.name;
+    ctx.fillText(name, W - 190, ty);
+    ty += 46;
+  }
+
+  // علامة دَفْتَر، صغيرة وآخر حاجة
+  ctx.textAlign = 'left';
+  ctx.font = `400 20px ${FONT}`;
+  ctx.fillStyle = 'rgba(122, 100, 73, .55)';
+  ctx.fillText('daftar', 70, H - 34);
+  const markW = ctx.measureText('daftar').width;
+  ctx.font = `700 24px ${FONT}`;
+  ctx.fillStyle = 'rgba(122, 100, 73, .75)';
+  ctx.fillText('دَفْتَر', 70 + markW + 14, H - 34);
+
+  return c;
+}
+
+function shareCard() {
+  const canvas = buildShareCard();
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `daftar-${state.user}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }, 'image/png');
+}
+
 /* -------------------------------------------------------------- التشغيل --- */
 function userFromUrl() {
   const params = new URLSearchParams(location.search);
@@ -451,6 +580,8 @@ function setUrl(user) {
 function start() {
   drawDunes();
   window.addEventListener('resize', drawDunes);
+
+  el('shareBtn').addEventListener('click', shareCard);
 
   el('heroGo').addEventListener('click', () => {
     const input = el('user');
@@ -501,6 +632,10 @@ function start() {
   }
 
   window.addEventListener('online', () => load(state.user, { force: true }));
+}
+
+if (new URLSearchParams(location.search).has('debug')) {
+  window.__daftar = { buildShareCard, state };
 }
 
 start();
