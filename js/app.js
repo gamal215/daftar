@@ -533,22 +533,27 @@ function buildShareCard() {
     while (t.length > 1 && ctx.measureText(`${t}…`).width > maxW) t = t.slice(0, -1);
     return `${t.trim()}…`;
   };
-  // قص على آخر كلمة كاملة، مش في نص الكلمة
-  const fitWords = (text, maxW) => {
-    if (ctx.measureText(text).width <= maxW) return text;
+  // لف على أكتر من سطر بدل ما نقطع الكلمة
+  const wrap = (text, maxW, maxLines) => {
     const words = text.split(/\s+/).filter(Boolean);
-    let out = '';
+    const lines = [];
+    let line = '';
     for (const w of words) {
-      const next = out ? `${out} ${w}` : w;
-      if (ctx.measureText(`${next}…`).width > maxW) break;
-      out = next;
+      const next = line ? `${line} ${w}` : w;
+      if (ctx.measureText(next).width <= maxW) { line = next; continue; }
+      if (line) { lines.push(line); line = w; } else { lines.push(w); line = ''; }
+      if (lines.length === maxLines) break;
     }
-    if (!out) return fit(text, maxW);
-    const stop = ['عن', 'في', 'من', 'على', 'إلى', 'مع', 'و', 'أو', 'أن', 'اللي', 'التي',
-      'a', 'an', 'the', 'and', 'or', 'of', 'for', 'with', 'to', 'in', 'on'];
-    let words2 = out.split(/\s+/);
-    while (words2.length > 1 && stop.includes(words2[words2.length - 1].toLowerCase())) words2.pop();
-    return `${words2.join(' ').replace(/[،,.\-–—]+$/, '')}…`;
+    if (line && lines.length < maxLines) lines.push(line);
+    if (lines.length === maxLines) {
+      const used = lines.join(' ').split(/\s+/).filter(Boolean).length;
+      if (used < words.length) {
+        let last = lines[maxLines - 1];
+        while (last.length > 1 && ctx.measureText(`${last}…`).width > maxW) last = last.slice(0, -1);
+        lines[maxLines - 1] = `${last.replace(/\s+\S*$/, '')}…`;
+      }
+    }
+    return lines;
   };
   let bx = W - 70 - cw;
   for (const r of top) {
@@ -556,33 +561,38 @@ function buildShareCard() {
     ctx.strokeStyle = 'rgba(122, 88, 48, .18)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(bx, 372, cw, 150, 24);
+    ctx.roundRect(bx, 368, cw, 188, 24);
     ctx.fill();
     ctx.stroke();
 
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(bx, 372, cw, 150, 24);
+    ctx.roundRect(bx, 368, cw, 188, 24);
     ctx.clip();
 
     ctx.textAlign = 'right';
-    ctx.font = `700 31px ${FONT}`;
+    ctx.font = `700 30px ${FONT}`;
     ctx.fillStyle = '#4a3a28';
-    ctx.fillText(fit(r.name, cw - 52), bx + cw - 26, 424);
+    ctx.fillText(fit(r.name, cw - 52), bx + cw - 26, 412);
 
     ctx.fillStyle = 'rgba(122, 100, 73, .8)';
-    ctx.font = `400 23px ${FONT}`;
+    ctx.font = `400 21px ${FONT}`;
     const meta = [r.language || '', r.stargazers_count ? `★ ${arNum(r.stargazers_count)}` : '']
       .filter(Boolean).join(' · ');
-    ctx.fillText(meta, bx + cw - 26, 460);
+    ctx.fillText(meta, bx + cw - 26, 444);
 
-    ctx.fillStyle = 'rgba(122, 100, 73, .62)';
-    ctx.font = `400 21px ${FONT}`;
+    ctx.fillStyle = 'rgba(122, 100, 73, .66)';
+    ctx.font = `400 20px ${FONT}`;
     let desc = (r.description || '').replace(/\s*©.*$/, '').replace(/\s+/g, ' ').trim().replace(/[—\-–]+$/, '').trim();
     if (desc) {
       const arabic = /[\u0600-\u06FF]/.test(desc);
       ctx.direction = arabic ? 'rtl' : 'ltr';
-      ctx.fillText(fitWords(desc, cw - 52), bx + cw - 26, 492);
+      const lines = wrap(desc, cw - 52, 3);
+      let dy = 474;
+      for (const ln of lines) {
+        ctx.fillText(ln, bx + cw - 26, dy);
+        dy += 26;
+      }
       ctx.direction = 'rtl';
     }
     ctx.restore();
