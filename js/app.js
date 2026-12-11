@@ -113,6 +113,13 @@ function card(repo) {
   meta.appendChild(upd);
 
   a.appendChild(meta);
+
+  if (state.view === 'discover' && repo.full_name) {
+    const own = document.createElement('span');
+    own.className = 'owner';
+    own.textContent = repo.full_name.split('/')[0];
+    a.appendChild(own);
+  }
   return a;
 }
 
@@ -444,6 +451,12 @@ function setUrl(user) {
 function start() {
   drawDunes();
   window.addEventListener('resize', drawDunes);
+
+  el('heroGo').addEventListener('click', () => {
+    const input = el('user');
+    input.focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 
   el('sheetClose').addEventListener('click', closeSheet);
   el('sheetBack').addEventListener('click', closeSheet);

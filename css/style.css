@@ -366,3 +366,36 @@ main { padding-top: 14px; padding-bottom: 24px; }
 @media (prefers-reduced-motion: reduce) {
   .sheet-back, .sheet-body { animation: none; }
 }
+
+.banner {
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #eaf3f1;
+  border: 1px solid rgba(63, 143, 138, .45);
+  color: #2f6f6b;
+  font-size: .82rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.hero-go {
+  margin-top: 10px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(122, 88, 48, .3);
+  background: linear-gradient(180deg, #fdf6e6, #f0dfbc);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.owner {
+  display: block;
+  font-size: .72rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  direction: ltr;
+  text-align: right;
+}
