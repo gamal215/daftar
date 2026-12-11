@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6efe2">
+<title>دَفْتَر — مشاريعي على GitHub</title>
+<meta name="description" content="دَفْتَر: صفحة خفيفة بتوري مشاريعك على GitHub بالعربي، من غير أي مكتبات.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>دَفْتَر</h1>
+    <p class="sub">مشاريعك على GitHub، مرتّبة في صفحة واحدة</p>
+    <form class="find" id="find" autocomplete="off">
+      <input id="user" name="user" type="text" inputmode="latin" spellcheck="false" placeholder="اسم المستخدم على GitHub" aria-label="اسم المستخدم على GitHub">
+      <button type="submit">افتح</button>
+    </form>
+  </div>
+  <canvas id="dunes" aria-hidden="true"></canvas>
+</header>
+
+<main class="wrap" id="main">
+  <section class="stats" id="stats" hidden>
+    <div class="stat"><b id="sRepos">٠</b><span>مشروع</span></div>
+    <div class="stat"><b id="sStars">٠</b><span>نجمة</span></div>
+    <div class="stat"><b id="sLangs">٠</b><span>لغة</span></div>
+    <div class="stat"><b id="sFresh">-</b><span>آخر تحديث</span></div>
+  </section>
+
+  <section class="tools" id="tools" hidden>
+    <div class="search">
+      <input id="q" type="search" placeholder="دوّر في المشاريع" aria-label="دوّر في المشاريع">
+    </div>
+    <div class="chips" id="langs" role="group" aria-label="تصفية باللغة"></div>
+    <div class="sort" role="group" aria-label="الترتيب">
+      <button type="button" class="on" data-sort="updated">الأحدث</button>
+      <button type="button" data-sort="stars">الأكثر نجومًا</button>
+    </div>
+  </section>
+
+  <p class="note" id="note" hidden></p>
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <div class="empty" id="empty" hidden>
+    <p>مفيش حاجة هنا.</p>
+    <p class="small">جرّب كلمة تانية أو شيل الفلتر.</p>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <p>© جمال أيمن</p>
+  <p class="small">صفحة واحدة، من غير مكتبات ولا تتبّع. البيانات من GitHub مباشرة وبتتخزّن على جهازك.</p>
+</footer>
+
+<script src="js/app.js" type="module"></script>
+</body>
+</html>
