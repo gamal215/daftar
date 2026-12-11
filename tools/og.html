@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>og generator</title>
+<style>body{margin:0;background:#333}canvas{display:block;max-width:100%}</style>
+</head>
+<body>
+<canvas id="c" width="1200" height="630"></canvas>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const W = 1200, H = 630;
+const FONT = 'system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif';
+
+const bg = ctx.createLinearGradient(0, 0, 0, H);
+bg.addColorStop(0, '#fbf4e6');
+bg.addColorStop(1, '#efe1c8');
+ctx.fillStyle = bg;
+ctx.fillRect(0, 0, W, H);
+
+const dune = (yBase, amp, color, phase) => {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 20) {
+    ctx.lineTo(x, yBase + Math.sin(x / 160 + phase) * amp + Math.sin(x / 47 + phase) * amp * 0.35);
+  }
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fill();
+};
+dune(H - 96, 16, '#eadbbd', 0.4);
+dune(H - 54, 12, '#e0cca8', 2.2);
+dune(H - 20, 8, '#d8c199', 3.6);
+
+ctx.direction = 'rtl';
+ctx.textAlign = 'right';
+
+// العنوان
+ctx.fillStyle = '#4a3a28';
+ctx.font = `700 96px ${FONT}`;
+ctx.fillText('دَفْتَر', W - 80, 168);
+
+ctx.fillStyle = '#7a6449';
+ctx.font = `400 40px ${FONT}`;
+ctx.fillText('مشاريعك على GitHub في صفحة واحدة، بالعربي', W - 80, 226);
+
+// كروت وهمية بتمثّل الشكل، من غير أي أرقام
+const card = (x, y, w, h, lines) => {
+  ctx.fillStyle = 'rgba(255, 250, 240, .95)';
+  ctx.strokeStyle = 'rgba(122, 88, 48, .18)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 22);
+  ctx.fill();
+  ctx.stroke();
+  let ly = y + 46;
+  for (const [lw, alpha, thick] of lines) {
+    ctx.fillStyle = `rgba(122, 100, 73, ${alpha})`;
+    ctx.beginPath();
+    ctx.roundRect(x + w - 34 - lw, ly, lw, thick, thick / 2);
+    ctx.fill();
+    ly += thick + 20;
+  }
+};
+
+card(W - 80 - 320, 300, 320, 200, [[190, .75, 20], [240, .35, 14], [160, .35, 14]]);
+card(W - 80 - 680, 300, 320, 200, [[170, .75, 20], [220, .35, 14], [120, .35, 14]]);
+card(W - 80 - 1040, 300, 320, 200, [[200, .75, 20], [180, .35, 14], [140, .35, 14]]);
+
+// سطر تحت: عربي وخفيف
+ctx.textAlign = 'left';
+ctx.fillStyle = 'rgba(122, 100, 73, .7)';
+ctx.font = `400 26px ${FONT}`;
+ctx.fillText('daftar', 80, H - 34);
+const mw = ctx.measureText('daftar').width;
+ctx.font = `700 30px ${FONT}`;
+ctx.fillStyle = 'rgba(122, 100, 73, .85)';
+ctx.fillText('دَفْتَر', 80 + mw + 16, H - 34);
+ctx.textAlign = 'right';
+ctx.font = `400 24px ${FONT}`;
+ctx.fillStyle = 'rgba(122, 100, 73, .6)';
+ctx.fillText('gamal215.github.io/daftar', W - 80, H - 34);
+
+window.__og = c.toDataURL('image/png');
+</script>
+</body>
+</html>
