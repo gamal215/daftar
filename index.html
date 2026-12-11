@@ -40,6 +40,11 @@
     </div>
   </section>
 
+  <section class="hero" id="hero" hidden>
+    <h2>مشاريع عربية على GitHub</h2>
+    <p class="small">دي مشاريع مكتوبة بالعربي أو ليها علاقة بالعربي، مرتّبة بالنجوم. اكتب اسم المستخدم فوق عشان تشوف حسابك إنت.</p>
+  </section>
+
   <p class="note" id="note" hidden></p>
   <div class="grid" id="grid" aria-live="polite"></div>
   <div class="empty" id="empty" hidden>
@@ -52,6 +57,23 @@
   <p>© جمال أيمن</p>
   <p class="small">صفحة واحدة، من غير مكتبات ولا تتبّع. البيانات من GitHub مباشرة وبتتخزّن على جهازك.</p>
 </footer>
+
+<div class="sheet" id="sheet" hidden aria-hidden="true">
+  <div class="sheet-back" id="sheetBack"></div>
+  <article class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <header class="sheet-head">
+      <h2 id="sheetTitle">-</h2>
+      <button type="button" class="sheet-close" id="sheetClose" aria-label="اقفل">×</button>
+    </header>
+    <div class="sheet-meta" id="sheetMeta"></div>
+    <div class="sheet-scroll" id="sheetScroll">
+      <div class="readme" id="readme"></div>
+    </div>
+    <footer class="sheet-foot">
+      <a id="sheetLink" href="#" target="_blank" rel="noopener">افتح على GitHub</a>
+    </footer>
+  </article>
+</div>
 
 <script src="js/app.js" type="module"></script>
 </body>

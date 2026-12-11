@@ -6,7 +6,7 @@ const CACHE_KEY = 'daftar.cache.v1';
 const CACHE_MS = 10 * 60 * 1000;
 const DEFAULT_USER = 'gamal215';
 
-const state = { user: DEFAULT_USER, repos: [], filter: '', lang: '', sort: 'updated', fetchedAt: 0 };
+const state = { view: 'user', user: DEFAULT_USER, repos: [], filter: '', lang: '', sort: 'updated', fetchedAt: 0 };
 
 const el = (id) => document.getElementById(id);
 const arNum = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -58,8 +58,11 @@ function card(repo) {
   const a = document.createElement('a');
   a.className = 'card';
   a.href = repo.html_url;
-  a.target = '_blank';
   a.rel = 'noopener';
+  a.addEventListener('click', (e) => {
+    e.preventDefault();
+    openSheet(repo);
+  });
 
   const h2 = document.createElement('h2');
   const desc = (repo.description || '').trim();
@@ -195,6 +198,49 @@ function note(text) {
   n.textContent = text;
 }
 
+/* ------------------------------------------------------ مشاريع عربية --- */
+const DISCOVER_KEY = 'daftar.discover.v1';
+const DISCOVER_QUERY = 'العربية in:description';
+
+async function loadDiscover() {
+  state.view = 'discover';
+  el('hero').hidden = false;
+  el('tools').hidden = true;
+  el('stats').hidden = true;
+  el('empty').hidden = true;
+  let cached = null;
+  try {
+    const raw = localStorage.getItem(DISCOVER_KEY);
+    if (raw) cached = JSON.parse(raw);
+  } catch { cached = null; }
+
+  if (cached && Array.isArray(cached.repos) && Date.now() - cached.at < CACHE_MS * 3) {
+    state.repos = cached.repos;
+    render();
+    note('');
+    return;
+  }
+  skeletons(6);
+  note('');
+  try {
+    const res = await fetch(`${API}/search/repositories?q=${encodeURIComponent(DISCOVER_QUERY)}&sort=stars&order=desc&per_page=30`, {
+      headers: { Accept: 'application/vnd.github+json' },
+    });
+    if (!res.ok) throw new Error('مش قادر أجيب المشاريع دلوقتي');
+    const data = await res.json();
+    // نخلّي اللي وصفه فيه عربي فعلاً — البحث لوحده بيجيب مشاريع بتذكر العربية وخلاص
+    const hasArabic = (t) => /[\u0600-\u06FF]/.test(t || '');
+    const items = (data.items || []).filter((r) => !r.archived);
+    const arabicFirst = items.filter((r) => hasArabic(r.description));
+    state.repos = (arabicFirst.length >= 6 ? arabicFirst : items).slice(0, 12);
+    try { localStorage.setItem(DISCOVER_KEY, JSON.stringify({ repos: state.repos, at: Date.now() })); } catch { /* ignore */ }
+    render();
+  } catch (err) {
+    el('grid').innerHTML = '';
+    note(err.message === 'Failed to fetch' ? 'مفيش نت، أو GitHub مش رادّ. جرّب تاني.' : err.message);
+  }
+}
+
 /* -------------------------------------------------------------- الجلب --- */
 function readCache(user) {
   try {
@@ -272,6 +318,106 @@ async function load(user, { force = false } = {}) {
   }
 }
 
+/* ------------------------------------------------------ لوحة التفاصيل --- */
+function esc(text) {
+  return String(text).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+}
+
+/* ماركداون مبسّط: عناوين، قوايم، كود، عريض، لينكات. مش بنحاول نغطّي كل حاجة. */
+function miniMarkdown(md) {
+  const lines = md.replace(/\r/g, '').split('\n');
+  const out = [];
+  let inCode = false;
+  let inList = false;
+  const closeList = () => { if (inList) { out.push('</ul>'); inList = false; } };
+  for (const raw of lines) {
+    const line = raw.replace(/\s+$/, '');
+    if (/^```/.test(line)) {
+      closeList();
+      if (inCode) { out.push('</code></pre>'); inCode = false; } else { out.push('<pre><code>'); inCode = true; }
+      continue;
+    }
+    if (inCode) { out.push(esc(line)); continue; }
+    if (!line.trim()) { closeList(); continue; }
+    const h = line.match(/^(#{1,3})\s+(.*)$/);
+    if (h) { closeList(); out.push(`<h3>${inline(h[2])}</h3>`); continue; }
+    const li = line.match(/^\s*[-*+]\s+(.*)$/);
+    if (li) { if (!inList) { out.push('<ul>'); inList = true; } out.push(`<li>${inline(li[1])}</li>`); continue; }
+    if (/^\s*\d+[.)]\s+/.test(line)) { closeList(); out.push(`<p>${inline(line.trim())}</p>`); continue; }
+    if (/^\s*\|/.test(line)) { continue; }
+    if (/^\s*[-=]{3,}\s*$/.test(line)) { closeList(); out.push('<hr>'); continue; }
+    closeList();
+    out.push(`<p>${inline(line)}</p>`);
+  }
+  closeList();
+  if (inCode) out.push('</code></pre>');
+  return out.join('\n');
+}
+
+function inline(text) {
+  return esc(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/(^|\s)(https?:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+}
+
+async function openSheet(repo) {
+  const sheet = el('sheet');
+  el('sheetTitle').textContent = repo.name;
+  el('sheetLink').href = repo.html_url;
+  el('readme').innerHTML = '<p class="small">بجيب الـREADME…</p>';
+  el('sheetMeta').innerHTML = '';
+  for (const bit of [repo.language, repo.stargazers_count ? `★ ${arNum(repo.stargazers_count)}` : '', repo.forks_count ? `${arNum(repo.forks_count)} نسخة` : '', `آخر تحديث ${relTime(repo.pushed_at)}`]) {
+    if (!bit) continue;
+    const sp = document.createElement('span');
+    sp.textContent = bit;
+    el('sheetMeta').appendChild(sp);
+  }
+  sheet.hidden = false;
+  sheet.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  el('sheetScroll').scrollTop = 0;
+
+  const owner = repo.full_name.split('/')[0];
+  const name = repo.name;
+  try {
+    const [readmeRes, commitsRes] = await Promise.all([
+      fetch(`${API}/repos/${owner}/${name}/readme`, { headers: { Accept: 'application/vnd.github.raw' } }),
+      fetch(`${API}/repos/${owner}/${name}/commits?per_page=5`, { headers: { Accept: 'application/vnd.github+json' } }),
+    ]);
+    let html = '';
+    if (readmeRes.ok) {
+      const text = await readmeRes.text();
+      html += miniMarkdown(text.slice(0, 6000));
+    } else {
+      html += '<p class="small">المشروع ده مفيش له README.</p>';
+    }
+    if (commitsRes.ok) {
+      const commits = await commitsRes.json();
+      if (Array.isArray(commits) && commits.length) {
+        html += '<h3>آخر الكوميتات</h3><ul class="commits">';
+        for (const c of commits) {
+          const msg = (c.commit && c.commit.message ? c.commit.message.split('\n')[0] : '').slice(0, 90);
+          const when = c.commit && c.commit.author && c.commit.author.date ? relTime(c.commit.author.date) : '';
+          html += `<li>${esc(msg)}<span>${esc(when)}</span></li>`;
+        }
+        html += '</ul>';
+      }
+    }
+    el('readme').innerHTML = html;
+  } catch {
+    el('readme').innerHTML = '<p class="small">مش قادر أجيب التفاصيل دلوقتي.</p>';
+  }
+}
+
+function closeSheet() {
+  const sheet = el('sheet');
+  sheet.hidden = true;
+  sheet.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
 /* -------------------------------------------------------------- التشغيل --- */
 function userFromUrl() {
   const params = new URLSearchParams(location.search);
@@ -293,11 +439,21 @@ function start() {
   drawDunes();
   window.addEventListener('resize', drawDunes);
 
-  const user = userFromUrl();
-  el('user').value = user === DEFAULT_USER ? '' : user;
-  el('user').placeholder = `اسم المستخدم (افتراضي: ${DEFAULT_USER})`;
-  setUrl(user);
-  load(user);
+  el('sheetClose').addEventListener('click', closeSheet);
+  el('sheetBack').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+  const params = new URLSearchParams(location.search);
+  const asked = (params.get('u') || '').trim() || location.hash.replace(/^#\/?/, '').trim();
+  if (!asked) {
+    // أول زيارة: نوريهم حاجة مفيدة على طول بدل صندوق فاضي
+    el('user').placeholder = 'اسم المستخدم على GitHub';
+    loadDiscover();
+  } else {
+    el('user').value = asked;
+    setUrl(asked);
+    load(asked);
+  }
 
   el('find').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -307,6 +463,8 @@ function start() {
       return;
     }
     setUrl(next);
+    el('hero').hidden = true;
+    state.view = 'user';
     load(next, { force: true });
   });
 
