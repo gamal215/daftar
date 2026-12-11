@@ -374,9 +374,33 @@ function inline(text) {
   return esc(text)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, text, href) => (href.startsWith('http')
+      ? `<a href="${href}" target="_blank" rel="noopener">${text}</a>`
+      : `<a href="${href}">${text}</a>`))
+    .replace(/\[\s*\]\([^)]*\)/g, '')
     .replace(/(^|\s)(https?:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
 }
+
+function toast(msg) {
+  const t = el('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.hidden = false;
+  t.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => {
+    t.classList.remove('on');
+    setTimeout(() => { t.hidden = true; }, 200);
+  }, 1900);
+}
+
+const arabicShare = (str) => {
+  const letters = (str || '').replace(/[^\p{L}]/gu, '');
+  if (!letters) return 0;
+  const ar = (letters.match(/[\u0600-\u06FF]/g) || []).length;
+  return ar / letters.length;
+};
 
 async function openSheet(repo) {
   const sheet = el('sheet');
@@ -384,12 +408,28 @@ async function openSheet(repo) {
   el('sheetLink').href = repo.html_url;
   el('readme').innerHTML = '<p class="small">بجيب الـREADME…</p>';
   el('sheetMeta').innerHTML = '';
+  const addMeta = (text, cls) => {
+    const sp = document.createElement('span');
+    if (cls) sp.className = cls;
+    sp.textContent = text;
+    el('sheetMeta').appendChild(sp);
+  };
   for (const bit of [repo.language, repo.stargazers_count ? `★ ${arNum(repo.stargazers_count)}` : '', repo.forks_count ? `${arNum(repo.forks_count)} نسخة` : '', `آخر تحديث ${relTime(repo.pushed_at)}`]) {
     if (!bit) continue;
-    const sp = document.createElement('span');
-    sp.textContent = bit;
-    el('sheetMeta').appendChild(sp);
+    addMeta(bit);
   }
+  const licence = repo.license && repo.license.spdx_id && repo.license.spdx_id !== 'NOASSERTION' ? repo.license.spdx_id : '';
+  if (licence) addMeta(licence);
+  if (repo.created_at) {
+    const age = Math.floor((Date.now() - new Date(repo.created_at).getTime()) / 86400000);
+    if (age >= 30) addMeta(`اتعمل من ${relTime(repo.created_at)}`);
+  }
+  if (Array.isArray(repo.topics)) {
+    for (const t of repo.topics.slice(0, 4)) addMeta(t, 'topic');
+  }
+  const home = typeof repo.homepage === 'string' ? repo.homepage.trim() : '';
+  el('sheetHome').hidden = !home;
+  if (home) el('sheetHome').href = home;
   sheet.hidden = false;
   sheet.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
@@ -405,7 +445,11 @@ async function openSheet(repo) {
     let html = '';
     if (readmeRes.ok) {
       const text = await readmeRes.text();
+      if (arabicShare(text.slice(0, 4000)) >= 0.12) addMeta('README عربي', 'topic');
       html += miniMarkdown(text.slice(0, 6000));
+      if (text.length > 6000) {
+        html += `<p class="small">الـREADME أطول من كده — <a href="${esc(repo.html_url)}" target="_blank" rel="noopener">اقرا الباقي على GitHub</a></p>`;
+      }
     } else {
       html += '<p class="small">المشروع ده مفيش له README.</p>';
     }
@@ -661,6 +705,29 @@ function start() {
   window.addEventListener('resize', drawDunes);
 
   el('shareBtn').addEventListener('click', shareCard);
+
+  el('copyLink').addEventListener('click', async () => {
+    const url = `${location.origin}${location.pathname}?u=${encodeURIComponent(state.user)}`;
+    let done = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        done = true;
+      }
+    } catch { done = false; }
+    if (!done) {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { done = document.execCommand('copy'); } catch { done = false; }
+      ta.remove();
+    }
+    toast(done ? 'اتنسخ لينك الصفحة' : url);
+  });
 
   el('heroGo').addEventListener('click', () => {
     const input = el('user');

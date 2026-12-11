@@ -49,7 +49,10 @@
       <input id="q" type="search" placeholder="دوّر في المشاريع" aria-label="دوّر في المشاريع">
     </div>
     <div class="chips" id="langs" role="group" aria-label="تصفية باللغة"></div>
-    <button type="button" class="share" id="shareBtn">نزّل صورة بالحساب</button>
+    <div class="row2">
+      <button type="button" class="share" id="shareBtn">نزّل صورة بالحساب</button>
+      <button type="button" class="share" id="copyLink">انسخ لينك صفحتي</button>
+    </div>
     <div class="sort" role="group" aria-label="الترتيب">
       <button type="button" class="on" data-sort="updated">الأحدث</button>
       <button type="button" data-sort="stars">الأكثر نجومًا</button>
@@ -89,9 +92,12 @@
     </div>
     <footer class="sheet-foot">
       <a id="sheetLink" href="#" target="_blank" rel="noopener">افتح على GitHub</a>
+      <a id="sheetHome" class="ghost" href="#" target="_blank" rel="noopener" hidden>الموقع</a>
     </footer>
   </article>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="js/app.js" type="module"></script>
 </body>

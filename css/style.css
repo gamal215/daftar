@@ -420,3 +420,53 @@ main { padding-top: 14px; padding-bottom: 24px; }
 }
 
 .share:active { transform: scale(.98); }
+
+/* صف أزرار تحت بعض */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row2 .share { width: 100%; }
+
+/* توست قصير */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%) translateY(6px);
+  background: #3b3024;
+  color: #fdf6e6;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: .82rem;
+  box-shadow: 0 8px 22px rgba(59, 48, 36, .28);
+  z-index: 90;
+  max-width: 88vw;
+  text-align: center;
+  opacity: 0;
+  transition: opacity .18s ease, transform .18s ease;
+  pointer-events: none;
+  direction: ltr;
+}
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* مواضيع ووسم الـREADME في لوحة التفاصيل */
+.sheet-meta .topic {
+  background: #fff8e9;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: .72rem;
+}
+
+.sheet-foot a.ghost {
+  margin-top: 8px;
+  background: transparent;
+  border-style: dashed;
+  font-weight: 400;
+  font-size: .82rem;
+}
+
+/* فاصل صغير بين بيانات اللوحة */
+.sheet-meta span:not(.topic) + span:not(.topic)::before {
+  content: '·';
+  margin-inline-end: 7px;
+  color: rgba(122, 88, 48, .38);
+}
