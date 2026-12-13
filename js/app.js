@@ -159,7 +159,14 @@ function render() {
   const frag = document.createDocumentFragment();
   for (const repo of list) frag.appendChild(card(repo));
   grid.appendChild(frag);
-  el('empty').hidden = list.length > 0;
+  const none = list.length === 0;
+  el('empty').hidden = !none;
+  if (none) {
+    const accountEmpty = (state.repos || []).length === 0;
+    el('empty').innerHTML = accountEmpty
+      ? '<p>الحساب ده مفيهوش مشاريع عامة.</p><p class="small">لو عنده مشاريع خاصة، GitHub ما بيوريهاش لأي حد.</p>'
+      : '<p>مفيش حاجة هنا.</p><p class="small">جرّب كلمة تانية أو شيل الفلتر.</p>';
+  }
 }
 
 function renderStats() {
@@ -170,7 +177,7 @@ function renderStats() {
   el('sLangs').textContent = arNum(langs.size);
   const newest = repos.reduce((t, r) => Math.max(t, new Date(r.pushed_at).getTime() || 0), 0);
   el('sFresh').textContent = newest ? relTime(new Date(newest).toISOString()) : '-';
-  el('stats').hidden = false;
+  el('stats').hidden = repos.length === 0;
 
   const bar = el('langs');
   bar.innerHTML = '';
@@ -198,7 +205,7 @@ function renderStats() {
     });
     bar.appendChild(b);
   }
-  el('tools').hidden = false;
+  el('tools').hidden = repos.length === 0;
 }
 
 function note(text) {
