@@ -313,7 +313,7 @@ async function load(user, { force = false } = {}) {
     const res = await fetch(`${API}/users/${encodeURIComponent(user)}/repos?per_page=100&sort=pushed`, {
       headers: { Accept: 'application/vnd.github+json' },
     });
-    if (res.status === 404) throw new Error('مفيش مستخدم بالاسم ده');
+    if (res.status === 404) throw new Error('مفيش حساب GitHub بالاسم ده — اتأكد من الاسم وجرّب تاني.');
     if (res.status === 403) throw new Error('GitHub رافض الطلبات دلوقتي، جرّب بعد شوية');
     if (!res.ok) throw new Error('حصلت مشكلة في الجلب');
     const repos = await res.json();
@@ -324,13 +324,18 @@ async function load(user, { force = false } = {}) {
     renderStats();
     render();
   } catch (err) {
-    if (state.repos.length) {
+    if (cached) {
       note(`مش قادر أحدّث دلوقتي (${err.message}). اللي تحت بيانات قديمة متخزّنة.`);
       return;
     }
+    // مفيش كاش للحساب ده: منسيبش كروت حساب تاني معلّقة على الشاشة
+    state.repos = [];
+    state.fetchedAt = 0;
     el('grid').innerHTML = '';
-    note(err.message === 'Failed to fetch' ? 'مفيش نت، أو GitHub مش رادّ. جرّب تاني.' : err.message);
+    el('stats').hidden = true;
+    el('tools').hidden = true;
     el('empty').hidden = true;
+    note(err.message === 'Failed to fetch' ? 'مفيش نت، أو GitHub مش رادّ. جرّب تاني.' : err.message);
   }
 }
 
@@ -684,6 +689,16 @@ function shareCard() {
 }
 
 /* -------------------------------------------------------------- التشغيل --- */
+function normalizeUser(raw) {
+  let v = String(raw || '').trim().replace(/^@+/, '');
+  if (/github\.com/i.test(v) || /^https?:\/\//i.test(v)) {
+    v = v.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/^github\.com\//i, '');
+    v = v.split(/[?#]/)[0].replace(/\/+$/, '');
+    v = v.split('/').filter(Boolean)[0] || '';
+  }
+  return v.split(/[?#]/)[0].replace(/\/+$/, '').replace(/\.git$/i, '');
+}
+
 function userFromUrl() {
   const params = new URLSearchParams(location.search);
   const q = (params.get('u') || '').trim();
@@ -740,7 +755,7 @@ function start() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 
   const params = new URLSearchParams(location.search);
-  const asked = (params.get('u') || '').trim() || location.hash.replace(/^#\/?/, '').trim();
+  const asked = normalizeUser(params.get('u') || '') || normalizeUser(location.hash.replace(/^#\/?/, ''));
   if (!asked) {
     // أول زيارة: نوريهم حاجة مفيدة على طول بدل صندوق فاضي
     el('user').placeholder = 'اسم المستخدم على GitHub';
@@ -753,7 +768,7 @@ function start() {
 
   el('find').addEventListener('submit', (e) => {
     e.preventDefault();
-    const next = (el('user').value || '').trim().replace(/^@/, '') || DEFAULT_USER;
+    const next = normalizeUser(el('user').value) || DEFAULT_USER;
     if (!/^[A-Za-z0-9-]{1,39}$/.test(next)) {
       note('اسم المستخدم فيه حروف مش مسموحة.');
       return;
@@ -781,7 +796,7 @@ function start() {
 }
 
 if (new URLSearchParams(location.search).has('debug')) {
-  window.__daftar = { buildShareCard, state };
+  window.__daftar = { buildShareCard, state, normalizeUser };
 }
 
 start();
