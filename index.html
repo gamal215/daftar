@@ -37,6 +37,8 @@
 </header>
 
 <main class="wrap" id="main">
+  <section class="ours" id="ours" hidden></section>
+
   <section class="stats" id="stats" hidden>
     <div class="stat"><b id="sRepos">٠</b><span>مشروع</span></div>
     <div class="stat"><b id="sStars">٠</b><span>نجمة</span></div>
@@ -67,11 +69,14 @@
   </section>
 
   <p class="note" id="note" hidden></p>
+  <p class="prov" id="prov" hidden></p>
   <div class="grid" id="grid" aria-live="polite"></div>
   <div class="empty" id="empty" hidden>
     <p>مفيش حاجة هنا.</p>
     <p class="small">جرّب كلمة تانية أو شيل الفلتر.</p>
   </div>
+
+  <section class="picks" id="picks" hidden></section>
 </main>
 
 <footer class="wrap foot">
@@ -100,5 +105,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="js/app.js" type="module"></script>
+<script src="js/featured.js" type="module"></script>
 </body>
 </html>

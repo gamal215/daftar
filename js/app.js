@@ -6,7 +6,7 @@ const CACHE_KEY = 'daftar.cache.v1';
 const CACHE_MS = 10 * 60 * 1000;
 const DEFAULT_USER = 'gamal215';
 
-const state = { view: 'user', user: DEFAULT_USER, repos: [], filter: '', lang: '', sort: 'updated', fetchedAt: 0 };
+const state = { view: 'user', user: DEFAULT_USER, repos: [], filter: '', lang: '', sort: 'updated', fetchedAt: 0, repoMeta: {} };
 
 const el = (id) => document.getElementById(id);
 const arNum = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -115,6 +115,20 @@ function card(repo) {
   upd.textContent = `آخر تحديث ${relTime(repo.pushed_at)}`;
   meta.appendChild(upd);
 
+  const m = state.repoMeta[repo.full_name];
+  if (m) {
+    if (typeof m.contributors === 'number') {
+      const c = document.createElement('span');
+      c.textContent = `مساهمين ${arNum(m.contributors)}`;
+      meta.appendChild(c);
+    }
+    if (typeof m.commits30 === 'number') {
+      const k = document.createElement('span');
+      k.textContent = `كوميتات ٣٠ يوم ${arNum(m.commits30)}${m.commits30 >= 100 ? '+' : ''}`;
+      meta.appendChild(k);
+    }
+  }
+
   a.appendChild(meta);
 
   if (state.view === 'discover' && repo.full_name) {
@@ -136,6 +150,33 @@ function langColor(name) {
   return LANG_COLORS[name] || '#b9a684';
 }
 
+/* ------------------------------------------------ مصدر الأرقام وتوقيتها --- */
+function showProvenance() {
+  const box = el('prov');
+  if (!box) return;
+  if (!state.fetchedAt) { box.hidden = true; return; }
+  const when = new Date(state.fetchedAt);
+  const hh = String(when.getHours()).padStart(2, '0');
+  const mm = String(when.getMinutes()).padStart(2, '0');
+  const label = {
+    updated: 'آخر تحديث للمشروع',
+    stars: 'عدد النجوم',
+    contributors: 'عدد المساهمين',
+    activity: 'الكوميتات في آخر ٣٠ يوم'
+  }[state.sort] || 'آخر تحديث للمشروع';
+  box.hidden = false;
+  box.textContent = `الترتيب بـ«${label}» · كل الأرقام مقروءة من GitHub API الساعة ${arNum(hh)}:${arNum(mm)} · المصدر: github.com/${state.user}`;
+}
+
+/* hooks للوحدات التانية (المشاريع المقترحة والترتيب بالمصادر) */
+window.__daftar = window.__daftar || {};
+window.__daftar.setMeta = (meta) => {
+  Object.assign(state.repoMeta, meta || {});
+  render();
+};
+window.__daftar.getState = () => state;
+window.__daftar.setSort = (key) => { state.sort = key; render(); };
+
 /* ---------------------------------------------------------------- العرض --- */
 function visible() {
   const q = state.filter.trim().toLowerCase();
@@ -144,8 +185,13 @@ function visible() {
     if (!q) return true;
     return `${r.name} ${r.description || ''}`.toLowerCase().includes(q);
   });
+  const meta = (r) => state.repoMeta[r.full_name] || {};
   if (state.sort === 'stars') {
     list = list.slice().sort((a, b) => b.stargazers_count - a.stargazers_count);
+  } else if (state.sort === 'contributors') {
+    list = list.slice().sort((a, b) => (meta(b).contributors || 0) - (meta(a).contributors || 0));
+  } else if (state.sort === 'activity') {
+    list = list.slice().sort((a, b) => (meta(b).commits30 || 0) - (meta(a).commits30 || 0));
   } else {
     list = list.slice().sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at));
   }
@@ -159,6 +205,7 @@ function render() {
   const frag = document.createDocumentFragment();
   for (const repo of list) frag.appendChild(card(repo));
   grid.appendChild(frag);
+  showProvenance();
   const none = list.length === 0;
   el('empty').hidden = !none;
   if (none) {
@@ -816,7 +863,7 @@ function start() {
 }
 
 if (new URLSearchParams(location.search).has('debug')) {
-  window.__daftar = { buildShareCard, state, normalizeUser };
+  window.__daftar = Object.assign(window.__daftar || {}, { buildShareCard, state, normalizeUser });
 }
 
 start();
