@@ -1,54 +1,53 @@
-/* «مشاريع مقترحة»: projects checked one by one on GitHub before listing.
-   Every entry carries the numbers read at verification time and the official
-   repo URL. Nothing is included from an aggregator page, and anything that did
-   not verify was left out (dralshehri/hijri-converter and linuxscout/arudy
-   returned 404 on 14 Dec 2026, so they are not here). */
-export const PICKS_READ_AT = { iso: '2026-12-14T15:17:00+02:00', ar: '١٤ ديسمبر ٢٠٢٦، ٣:١٧ م' };
+/* «مشاريع نتعلم منها» — strong projects checked on GitHub before listing.
+   Rule (Gamal, 14 Dec 2026): anything that does the same thing as one of our own
+   tools is a competitor, not a pick — it does not belong here. Those are studied
+   in docs/learnings.md instead. Everything here was opened on GitHub, is not
+   archived, has a readable licence, and the numbers were read at the time below.
+   Not included: svgdotjs/svg.js (licence shows as NOASSERTION on GitHub). */
+export const PICKS_READ_AT = { iso: '2026-12-14T15:55:00+02:00', ar: '١٤ ديسمبر ٢٠٢٦، ٣:٥٥ م' };
 
 export const PICKS = [
   {
-    repo: 'anuraghazra/github-readme-stats',
-    name: 'GitHub Readme Stats',
-    url: 'https://github.com/anuraghazra/github-readme-stats',
-    live: 'https://github-readme-stats.vercel.app',
-    field: 'صفحة إحصاءات لحساب GitHub',
-    stars: 79841, license: 'MIT', pushed: '2026-12-11', forks: 38338, archived: false,
-    reason: 'أشهر مشروع في نفس فكرة دَفْتَر: ياخد بيانات حساب GitHub ويحوّلها لكارت أو صورة. مفتوح MIT، ومحدّث النهاردة، وله نسخة لايف شغالة — أقوى مرجع لو عايز تشوف إيه اللي الناس بتستخدمه فعلًا.'
+    repo: 'excalidraw/excalidraw',
+    name: 'Excalidraw',
+    url: 'https://github.com/excalidraw/excalidraw',
+    live: 'https://excalidraw.com',
+    field: 'أدوات رسم في المتصفح',
+    stars: 137403, license: 'MIT', pushed: '2026-12-14', forks: null, archived: false,
+    reason: 'أقوى مثال على أداة بترسم في المتصفح من غير تسجيل: تفتح وتشتغل على طول، والملف بيحفظ نفسه محليًا. اللي بنتعلمه: إزاي أول شاشة تكون الأداة نفسها مش شرح ليها.'
   },
   {
-    repo: 'kpdecker/jsdiff',
-    name: 'jsdiff',
-    url: 'https://github.com/kpdecker/jsdiff',
-    live: null,
-    field: 'مقارنة نصوص',
-    stars: 9235, license: 'BSD-3-Clause', pushed: '2026-12-08', forks: 567, archived: false,
-    reason: 'المكتبة المرجعية لمقارنة النصوص في JavaScript. نفس سؤال فَرق: إيه اللي اتغير بين نسختين. ترخيص BSD-3 يسمح بالاستخدام التجاري، ومحدّثة من ٦ أيام.'
+    repo: 'shadcn-ui/ui',
+    name: 'shadcn/ui',
+    url: 'https://github.com/shadcn-ui/ui',
+    live: 'https://ui.shadcn.com',
+    field: 'مكوّنات واجهة',
+    stars: 130587, license: 'MIT', pushed: '2026-12-10', forks: null, archived: false,
+    reason: 'كل مكوّن ليه صفحة فيها شكل النتيجة والكود جنب بعض. اللي بنتعلمه: أي عنصر في الصفحة لازم يبان بالشكل اللي هيبقى عليه فعلًا، والكود يبقى تحتيه — مش العكس.'
   },
   {
-    repo: 'CAMeL-Lab/camel_tools',
-    name: 'CAMeL Tools',
-    url: 'https://github.com/CAMeL-Lab/camel_tools',
-    live: null,
-    field: 'أدوات معالجة اللغة العربية',
-    stars: 603, license: 'MIT', pushed: '2026-10-14', forks: 103, archived: false,
-    reason: 'أدوات عربية من مختبر CAMeL في جامعة نيويورك أبوظبي: تطبيع، تشكيل، جذور. المرجع الأكاديمي اللي أي أداة عربية جدّية بتتقارن بيه، ومفتوح MIT.'
+    repo: 'tailwindlabs/heroicons',
+    name: 'Heroicons',
+    url: 'https://github.com/tailwindlabs/heroicons',
+    live: 'https://heroicons.com',
+    field: 'أيقونات SVG',
+    stars: 23945, license: 'MIT', pushed: '2026-05-12', forks: null, archived: false,
+    reason: 'مجموعة أيقونات صغيرة الحجم وواضحة، وكل أيقونة ليها معاينة على طول. اللي بنتعلمه: الأيقونة الواحدة الأنضف أحسن من العشرين، والحجم الصغير ميزة مش عيب.'
   },
   {
-    repo: 'linuxscout/pyarabic',
-    name: 'PyArabic',
-    url: 'https://github.com/linuxscout/pyarabic',
-    live: null,
-    field: 'تطبيع النص العربي',
-    stars: 498, license: 'GPL-3.0', pushed: '2026-01-16', forks: 96, archived: false,
-    reason: 'أقدم وأشهر مكتبة عربية للتطبيع والتشكيل والحروف. ترخيصها GPL-3.0 — ده مهم: استخدام كودها في مشروع مقفول مش مسموح، فبتتقرا للفهم مش للنسخ.'
-  },
-  {
-    repo: 'hunspell/hunspell',
-    name: 'Hunspell',
-    url: 'https://github.com/hunspell/hunspell',
-    live: 'http://hunspell.github.io/',
-    field: 'تصحيح الإملاء',
-    stars: 2638, license: 'LGPL-2.1', pushed: '2026-12-09', forks: 290, archived: false,
-    reason: 'المحرك اللي ورا التصحيح الإملائي في LibreOffice وFirefox، وفيه قواميس عربية. المرجع الحقيقي لأي أداة تصحيح زي صحيح وراصد، وله موقع لايف.'
+    repo: 'markdoc/markdoc',
+    name: 'Markdoc',
+    url: 'https://github.com/markdoc/markdoc',
+    live: 'https://markdoc.dev',
+    field: 'كتابة وتنسيق المحتوى',
+    stars: 8539, license: 'MIT', pushed: '2026-12-09', forks: null, archived: false,
+    reason: 'إزاي تخلي نص Markdown بسيط يطلع صفحة منظمة من غير محرر ثقيل. اللي بنتعلمه: README وصفحة المشروع هما أول انطباع — بنحسّنهم قبل ما نضيف أي حاجة جديدة.'
   }
 ];
+
+/* Removed on 14 Dec 2026 because they do the same job as our own tools:
+   anuraghazra/github-readme-stats (same as دَفْتَر), kpdecker/jsdiff (same as فَرق),
+   CAMeL-Lab/camel_tools + linuxscout/pyarabic (same as تطبيع/تشكيل أدواتنا),
+   hunspell/hunspell (same as صحيح وراصد).
+   What we learned from each one is written down in docs/learnings.md. */
+export const PICK_RULE = 'مفيش هنا أي مشروع بيعمل نفس فكرة مشاريعنا — اللي بيعمل نفس الحاجة بيتدرّس وناخد منه، ومبيتحطش كتوصية.';

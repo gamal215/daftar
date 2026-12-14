@@ -3,7 +3,7 @@
    own choice. The suggestion block is static data from picks.js, each entry
    checked on GitHub before it was written down. */
 import { OUR_USER, OUR_PROJECTS } from './ours.js';
-import { PICKS, PICKS_READ_AT } from './picks.js';
+import { PICKS, PICKS_READ_AT, PICK_RULE } from './picks.js';
 
 /* The day the pinned list was written. Repos created after it are added automatically. */
 const OUR_RECORDED = '2026-12-14T00:00:00Z';
@@ -167,13 +167,13 @@ function renderPicks() {
   box.innerHTML = '';
 
   const head = el('div', 'picks-head');
-  head.appendChild(el('h2', 'picks-title', 'مشاريع مقترحة'));
+  head.appendChild(el('h2', 'picks-title', 'مشاريع نتعلم منها'));
   head.appendChild(el('span', 'picks-tag', 'متحقَّق منها'));
   box.appendChild(head);
 
-  box.appendChild(el('p', 'picks-note',
+  box.appendChild(el('p', 'picks-note', PICK_RULE + ' ' +
     'كل مشروع هنا اتفتح على GitHub واتقرأ بنفسه قبل ما يتكتب: الريبو موجود، مش مؤرشف، الترخيص معروف، آخر كوميت بتاريخه. ' +
-    'اللي مش متحقق مش موجود. المصدر هو الريبو الرسمي نفسه — مش صفحة تجميع.'));
+    'اللي مش متحقق مش موجود، والمصدر هو الريبو الرسمي نفسه — مش صفحة تجميع.'));
 
   PICKS.forEach((p) => {
     const card = el('article', 'pick');
@@ -193,7 +193,7 @@ function renderPicks() {
     ev.appendChild(el('span', null, `★ ${num(p.stars)}`));
     ev.appendChild(el('span', null, `ترخيص ${p.license}`));
     ev.appendChild(el('span', null, `آخر كوميت ${p.pushed}`));
-    ev.appendChild(el('span', null, `فوركات ${num(p.forks)}`));
+    if (typeof p.forks === 'number') ev.appendChild(el('span', null, `فوركات ${num(p.forks)}`));
     if (p.archived) ev.appendChild(el('span', 'pick-warn', 'مؤرشف'));
     card.appendChild(ev);
 
