@@ -355,6 +355,18 @@ function skeletons(n = 4) {
   }
 }
 
+/* نسخة محفوظة جوه الموقع لحساب جمال: بتشتغل بس لما GitHub يرفض الطلبات
+   ومفيش كاش على الجهاز. مكتوب عليها تاريخها، ومش بتدّعي إنها لايف. */
+async function readSnapshot(user) {
+  try {
+    const res = await fetch(`data/${encodeURIComponent(user.toLowerCase())}.json`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const doc = await res.json();
+    if (!doc || !Array.isArray(doc.repos) || !doc.repos.length) return null;
+    return { repos: doc.repos, ar: doc.ar || doc.saved_at || '' };
+  } catch { return null; }
+}
+
 async function load(user, { force = false } = {}) {
   state.user = user;
   const cached = readCache(user);
@@ -393,6 +405,16 @@ async function load(user, { force = false } = {}) {
   } catch (err) {
     if (cached) {
       note(`مش قادر أحدّث دلوقتي (${err.message}). اللي تحت بيانات قديمة متخزّنة.`);
+      return;
+    }
+    // مفيش كاش: لو عندنا نسخة محفوظة للحساب ده، بنستخدمها ونقول تاريخها
+    const snap = await readSnapshot(user);
+    if (snap) {
+      state.repos = snap.repos;
+      state.fetchedAt = 0;
+      renderStats();
+      render();
+      note(`GitHub رافض الطلبات دلوقتي (${err.message}). اللي تحت نسخة محفوظة من ${snap.ar} — مش لايف.`);
       return;
     }
     // مفيش كاش للحساب ده: منسيبش كروت حساب تاني معلّقة على الشاشة
