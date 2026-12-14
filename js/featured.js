@@ -216,6 +216,12 @@ function renderPicks() {
 
   box.appendChild(el('p', 'picks-fine',
     `الأرقام دي اتقرأت من GitHub API في ${PICKS_READ_AT.ar}، وهي بتتغير بعد كده. الترخيص مكتوب زي ما GitHub بيقراه من الريبو.`));
+
+  const more = el('p', 'picks-more');
+  const a = el('a', null, 'اللي اتعلمناه من المنافسين — سجل علني');
+  a.href = 'learnings.html';
+  more.appendChild(a);
+  box.appendChild(more);
   box.hidden = false;
 }
 
