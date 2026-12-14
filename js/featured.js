@@ -107,7 +107,13 @@ function applyVerification(map, when) {
   document.querySelectorAll('#picks .pick').forEach((card) => {
     const repo = card.dataset.repo;
     const d = map[repo];
-    if (!d) return;
+    if (!d) {
+      // GitHub did not answer for this one: say when it was last checked by hand
+      // instead of showing a number that looks freshly read.
+      const ev = card.querySelector('.pick-ev');
+      if (ev && !ev.querySelector('.pick-check')) ev.appendChild(el('span', 'pick-check', `تحقق مكتوب ${PICKS_READ_AT.ar}`));
+      return;
+    }
     if (d.missing) {
       card.classList.add('pick-gone');
       const warn = el('span', 'pick-warn', 'مش موجود على GitHub — اتشال من التوصية');
