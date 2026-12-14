@@ -5,6 +5,9 @@
 import { OUR_USER, OUR_PROJECTS } from './ours.js';
 import { PICKS, PICKS_READ_AT } from './picks.js';
 
+/* The day the pinned list was written. Repos created after it are added automatically. */
+const OUR_RECORDED = '2026-12-14T00:00:00Z';
+
 const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
 const num = (n) => ar(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬'));
 const CACHE = 'daftar.meta.v1';
@@ -52,9 +55,104 @@ function renderOurs() {
   });
   box.appendChild(grid);
 
+  addNewRepos(grid);
+
   box.appendChild(el('p', 'ours-fine',
     'الترتيب الآلي للمشاريع تحت — بالنجوم وآخر تحديث والمساهمين والنشاط — ومشاريعنا بتظهر فيه زي أي مشروع تاني من غير أي دفع لقدام.'));
   box.hidden = false;
+}
+
+/* أي مشروع جديد على الحساب بيدخل «مشاريعنا» تلقائي (آخر ٤٥ يوم) */
+async function addNewRepos(grid) {
+  try {
+    const res = await fetch('https://api.github.com/users/' + OUR_USER + '/repos?per_page=100&sort=created', {
+      headers: { Accept: 'application/vnd.github+json' }
+    });
+    if (!res.ok) return;
+    const repos = await res.json();
+    const known = new Set(OUR_PROJECTS.map((p) => p.slug));
+    // The static list was written on OUR_RECORDED; anything created after that
+    // is a new project and gets pinned automatically.
+    const cutoff = new Date(OUR_RECORDED).getTime();
+    repos
+      .filter((r) => !known.has(r.name) && new Date(r.created_at).getTime() > cutoff && !r.fork)
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .slice(0, 8)
+      .forEach((r) => {
+        const card = el('a', 'ours-card new');
+        card.href = r.homepage || r.html_url;
+        card.target = '_blank';
+        card.rel = 'noopener';
+        card.appendChild(el('b', null, r.name));
+        card.appendChild(el('span', 'ours-line', (r.description || '').slice(0, 60) || 'مشروع جديد على الحساب'));
+        const tag = el('span', 'ours-new', 'جديد');
+        card.appendChild(tag);
+        grid.appendChild(card);
+      });
+  } catch { /* offline: the static list still renders */ }
+}
+
+/* ------------------------------------------ إعادة تحقق دورية من المقترحات --- */
+const VERIFY_KEY = 'daftar.picks.verify.v1';
+const VERIFY_MS = 10 * 60 * 1000;
+
+function readJSON(key) {
+  try { return JSON.parse(sessionStorage.getItem(key) || 'null'); } catch { return null; }
+}
+function writeJSON(key, val) {
+  try { sessionStorage.setItem(key, JSON.stringify(val)); } catch { /* private mode */ }
+}
+
+function applyVerification(map, when) {
+  document.querySelectorAll('#picks .pick').forEach((card) => {
+    const repo = card.dataset.repo;
+    const d = map[repo];
+    if (!d) return;
+    if (d.missing) {
+      card.classList.add('pick-gone');
+      const warn = el('span', 'pick-warn', 'مش موجود على GitHub — اتشال من التوصية');
+      card.querySelector('.pick-ev').appendChild(warn);
+      card.querySelectorAll('a').forEach((a) => { a.style.display = 'none'; });
+      return;
+    }
+    const ev = card.querySelector('.pick-ev');
+    ev.innerHTML = '';
+    ev.appendChild(el('span', null, `★ ${num(d.stars)}`));
+    ev.appendChild(el('span', null, `ترخيص ${d.license}`));
+    ev.appendChild(el('span', null, `آخر كوميت ${d.pushed}`));
+    if (d.archived) ev.appendChild(el('span', 'pick-warn', 'مؤرشف'));
+    const stamp = el('span', 'pick-check', `اتأكد ${when}`);
+    ev.appendChild(stamp);
+  });
+  const fine = document.querySelector('#picks .picks-fine');
+  if (fine) fine.textContent = `الأرقام دي اتقرأت من GitHub API في ${when}، وهي بتتغير بعد كده. الترخيص مكتوب زي ما GitHub بيقراه من الريبو.`;
+}
+
+async function verifyPicks() {
+  if (!document.getElementById('picks')) return;
+  const cached = readJSON(VERIFY_KEY);
+  const now = new Date();
+  const hhmm = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+  if (cached && Date.now() - cached.at < VERIFY_MS) { applyVerification(cached.map, cached.when); return; }
+  const map = {};
+  for (const p of PICKS) {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${p.repo}`, { headers: { Accept: 'application/vnd.github+json' } });
+      if (res.status === 404) { map[p.repo] = { missing: true }; continue; }
+      if (!res.ok) continue;
+      const d = await res.json();
+      map[p.repo] = {
+        stars: d.stargazers_count,
+        license: (d.license && d.license.spdx_id) || p.license,
+        pushed: String(d.pushed_at || '').slice(0, 10),
+        archived: !!d.archived
+      };
+    } catch { /* skip this one */ }
+  }
+  if (Object.keys(map).length) {
+    writeJSON(VERIFY_KEY, { at: Date.now(), map, when: hhmm });
+    applyVerification(map, hhmm);
+  }
 }
 
 /* ---------------------------------------------------- مشاريع مقترحة --- */
@@ -74,6 +172,7 @@ function renderPicks() {
 
   PICKS.forEach((p) => {
     const card = el('article', 'pick');
+    card.dataset.repo = p.repo;
     const top = el('div', 'pick-top');
     const a = el('a', 'pick-name', p.name);
     a.href = p.url;
@@ -204,6 +303,7 @@ function addSorts() {
 function boot() {
   renderOurs();
   renderPicks();
+  verifyPicks();
   addSorts();
   // The sort bar is rebuilt when the view changes; re-add when it appears.
   const main = document.querySelector('main');
