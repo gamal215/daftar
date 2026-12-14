@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#f6efe2"/>
+  <rect x="4.5" y="4.5" width="55" height="55" rx="11" fill="none" stroke="#c79a4a" stroke-opacity=".5"/>
+  <text x="32" y="45" font-size="38" text-anchor="middle" fill="#4a3a28"
+        font-family="system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif">د</text>
+</svg>
