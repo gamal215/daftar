@@ -24,3 +24,5 @@ One page that reads a GitHub account and shows its projects in Arabic: a card pe
 Live: https://gamal215.github.io/daftar/ — use `?u=<username>` for any account. No libraries, no tracking, and the only network call is `api.github.com`.
 
 MIT licensed. © جمال أيمن
+
+النسخة المحفوظة اللي بتظهر لو GitHub رفض الطلبات: `data/gamal215.json`، وبتتجدّد بـ`tools/refresh-snapshot.py`.
