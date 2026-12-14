@@ -1,7 +1,7 @@
 /* «مشاريع نتعلم منها» — strong projects checked on GitHub before listing.
    Rule (Gamal, 14 Dec 2026): anything that does the same thing as one of our own
    tools is a competitor, not a pick — it does not belong here. Those are studied
-   in docs/learnings.md instead. Everything here was opened on GitHub, is not
+   in LEARNINGS.md instead. Everything here was opened on GitHub, is not
    archived, has a readable licence, and the numbers were read at the time below.
    Not included: svgdotjs/svg.js (licence shows as NOASSERTION on GitHub). */
 export const PICKS_READ_AT = { iso: '2026-12-14T15:55:00+02:00', ar: '١٤ ديسمبر ٢٠٢٦، ٣:٥٥ م' };
@@ -49,5 +49,5 @@ export const PICKS = [
    anuraghazra/github-readme-stats (same as دَفْتَر), kpdecker/jsdiff (same as فَرق),
    CAMeL-Lab/camel_tools + linuxscout/pyarabic (same as تطبيع/تشكيل أدواتنا),
    hunspell/hunspell (same as صحيح وراصد).
-   What we learned from each one is written down in docs/learnings.md. */
+   What we learned from each one is written down in LEARNINGS.md. */
 export const PICK_RULE = 'مفيش هنا أي مشروع بيعمل نفس فكرة مشاريعنا — اللي بيعمل نفس الحاجة بيتدرّس وناخد منه، ومبيتحطش كتوصية.';
