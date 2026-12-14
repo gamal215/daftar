@@ -155,10 +155,9 @@ async function verifyPicks() {
       };
     } catch { /* skip this one */ }
   }
-  if (Object.keys(map).length) {
-    writeJSON(VERIFY_KEY, { at: Date.now(), map, when: hhmm });
-    applyVerification(map, hhmm);
-  }
+  if (Object.keys(map).length) writeJSON(VERIFY_KEY, { at: Date.now(), map, when: hhmm });
+  // Always apply: cards GitHub did not answer for get the written-check date.
+  applyVerification(map, hhmm);
 }
 
 /* ---------------------------------------------------- مشاريع مقترحة --- */
