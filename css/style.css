@@ -215,6 +215,19 @@ main { padding-top: 14px; padding-bottom: 24px; }
 
 .empty { text-align: center; color: var(--ink-soft); padding: 26px 0; }
 .small { font-size: .78rem; }
+.empty .cta { margin: 14px 0 0; }
+.empty-go {
+  font: inherit;
+  font-size: .88rem;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+.empty-go:hover { border-color: var(--ink-soft); }
+.empty-go:active { transform: translateY(1px); }
 
 .foot {
   padding: 18px 16px calc(22px + env(safe-area-inset-bottom));

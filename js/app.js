@@ -165,7 +165,20 @@ function render() {
     const accountEmpty = (state.repos || []).length === 0;
     el('empty').innerHTML = accountEmpty
       ? '<p>الحساب ده مفيهوش مشاريع عامة.</p><p class="small">لو عنده مشاريع خاصة، GitHub ما بيوريهاش لأي حد.</p>'
-      : '<p>مفيش حاجة هنا.</p><p class="small">جرّب كلمة تانية أو شيل الفلتر.</p>';
+        + '<p class="cta"><button type="button" class="empty-go" id="emptyDiscover">شوف مشاريع تانية على دَفْتَر</button></p>'
+      : '<p>مفيش حاجة هنا.</p><p class="small">جرّب كلمة تانية أو شيل الفلتر.</p>'
+        + '<p class="cta"><button type="button" class="empty-go" id="emptyClear">شيل الفلتر</button></p>';
+    const go = el('emptyDiscover');
+    if (go) go.addEventListener('click', () => { location.href = location.pathname; });
+    const clr = el('emptyClear');
+    if (clr) clr.addEventListener('click', () => {
+      state.filter = '';
+      state.lang = '';
+      const q = el('q');
+      if (q) q.value = '';
+      renderStats();
+      render();
+    });
   }
 }
 
